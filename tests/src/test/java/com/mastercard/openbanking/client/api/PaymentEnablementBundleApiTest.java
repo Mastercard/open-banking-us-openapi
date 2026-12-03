@@ -38,7 +38,8 @@ public class PaymentEnablementBundleApiTest extends BaseTest {
         try {
             String include = null;
             Integer balanceCacheInterval = null;
-            PaymentEnablementBundle response = paymentEnablementBundleApi.getAccountDetailsByAccountId(CUSTOMER_ID, existingAccountId, include, balanceCacheInterval);
+            java.util.List<String> accountClassificationType = null;
+            PaymentEnablementBundle response = paymentEnablementBundleApi.getAccountDetailsByAccountId(CUSTOMER_ID, existingAccountId, include, balanceCacheInterval, accountClassificationType);
             assertNotNull(response);
         } catch (ApiException e) {
              fail(e);
@@ -50,7 +51,8 @@ public class PaymentEnablementBundleApiTest extends BaseTest {
         try {
             String include = null;
             Integer balanceCacheInterval = null;
-            PaymentEnablementBundle response = paymentEnablementBundleApi.getAccountDetailsByInstitutionLoginId(CUSTOMER_ID, existingInstitutionLoginId, include, balanceCacheInterval);
+            java.util.List<String> accountClassificationType = null;
+            PaymentEnablementBundle response = paymentEnablementBundleApi.getAccountDetailsByInstitutionLoginId(CUSTOMER_ID, existingInstitutionLoginId, include, balanceCacheInterval, accountClassificationType);
             assertNotNull(response);
         } catch (ApiException e) {
              fail(e);

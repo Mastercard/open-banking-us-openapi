@@ -1,6 +1,7 @@
 package com.mastercard.openbanking.client.api;
 
 import com.mastercard.openbanking.client.ApiException;
+import com.mastercard.openbanking.client.model.ACHDetails;
 import com.mastercard.openbanking.client.model.CustomerAccount;
 import com.mastercard.openbanking.client.test.BaseTest;
 import com.mastercard.openbanking.client.test.utils.AccountUtils;
@@ -28,7 +29,7 @@ class PaymentsApiTest extends BaseTest {
     @Test
     void getAccountACHDetailsTest() {
         try {
-            var achDetails = api.getAccountACHDetails(CUSTOMER_ID, existingAccount.getId());
+            ACHDetails achDetails = api.getAccountACHDetails(CUSTOMER_ID, existingAccount.getId());
             assertNotNull(achDetails.getRealAccountNumber());
             assertNotNull(achDetails.getRoutingNumber());
         } catch (ApiException e) {

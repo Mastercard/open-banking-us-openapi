@@ -33,7 +33,7 @@ class AccountsApiTest extends BaseTest {
     @Test
     void getCustomerAccountsByInstitutionLoginTest() {
         try {
-            var accounts = api.getCustomerAccountsByInstitutionLogin(CUSTOMER_ID, existingInstitutionLoginId);
+            var accounts = api.getCustomerAccountsByInstitutionLogin(CUSTOMER_ID, existingInstitutionLoginId, null);
             assertTrue(accounts.getAccounts().size() > 0);
         } catch (ApiException e) {
             Assertions.fail(e);
@@ -43,7 +43,7 @@ class AccountsApiTest extends BaseTest {
     @Test
     void refreshCustomerAccountsByInstitutionLoginTest() {
         try {
-            CustomerAccounts accounts = api.refreshCustomerAccountsByInstitutionLogin(CUSTOMER_ID, existingInstitutionLoginId,null, null);
+            CustomerAccounts accounts = api.refreshCustomerAccountsByInstitutionLogin(CUSTOMER_ID, existingInstitutionLoginId,null, null, null);
             assertTrue(accounts.getAccounts().size() > 0);
         } catch (ApiException e) {
             Assertions.fail(e);
@@ -53,7 +53,7 @@ class AccountsApiTest extends BaseTest {
     @Test
     void getCustomerAccountTest() {
         try {
-            var account = api.getCustomerAccount(CUSTOMER_ID, existingAccountId);
+            var account = api.getCustomerAccount(CUSTOMER_ID, existingAccountId, null);
             assertEquals(existingAccountId, account.getId());
             assertEquals(CUSTOMER_ID, account.getCustomerId());
             assertNotNull(account);
@@ -65,7 +65,7 @@ class AccountsApiTest extends BaseTest {
     @Test
     void getCustomerAccountsTest() {
         try  {
-            var customerAccounts = api.getCustomerAccounts(CUSTOMER_ID, null, null);
+            var customerAccounts = api.getCustomerAccounts(CUSTOMER_ID, null, null, null);
             var accounts = customerAccounts.getAccounts();
             assertTrue(accounts.size() > 0);
             var firstAccount = accounts.get(0);
@@ -78,7 +78,7 @@ class AccountsApiTest extends BaseTest {
     @Test
     void getCustomerAccountsByInstitutionTest() {
         try  {
-            var accounts = api.getCustomerAccountsByInstitution(CUSTOMER_ID, existingInstitutionId);
+            var accounts = api.getCustomerAccountsByInstitution(CUSTOMER_ID, existingInstitutionId, null);
             var firstAccount = accounts.getAccounts().get(0);
             assertEquals(existingInstitutionId, Long.parseLong(firstAccount.getInstitutionId()));
         } catch (ApiException e) {
@@ -89,7 +89,7 @@ class AccountsApiTest extends BaseTest {
     @Test
     void refreshCustomerAccountsTest() {
         try {
-            var response = api.refreshCustomerAccounts(CUSTOMER_ID);
+            var response = api.refreshCustomerAccounts(CUSTOMER_ID, null);
             assertNotNull(response.getAccounts());
             assertTrue(response.getAccounts().size() > 0);
         } catch (ApiException e) {
@@ -100,7 +100,7 @@ class AccountsApiTest extends BaseTest {
     @Test
     void getCustomerAccountsByInstitutionTest_UnknownInstitution() {
         try {
-            api.getCustomerAccountsByInstitution(CUSTOMER_ID, 1234567L);
+            api.getCustomerAccountsByInstitution(CUSTOMER_ID, 1234567L, null);
             Assertions.fail();
         } catch (ApiException e) {
             // HTTP 404
@@ -179,7 +179,7 @@ class AccountsApiTest extends BaseTest {
     @Test
     void refreshCustomerAccountsV2Test() {
         try {
-        	api.refreshCustomerAccountsV2(CUSTOMER_ID);
+        	api.refreshCustomerAccountsV2(CUSTOMER_ID, null);
         } catch (ApiException e) {
         	Assertions.fail(e);
         }        

@@ -10,7 +10,7 @@ info:
     name: API Support
     email: apisupport@mastercard.com
     url: 'https://developer.mastercard.com/open-finance-us/documentation/support/'
-  version: 1.46.2
+  version: 1.47.0
 servers:
   - url: 'https://api.finicity.com'
     description: Production
@@ -755,6 +755,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/CustomerIdParameter'
         - $ref: '#/components/parameters/InstitutionLoginIdParameter'
+        - $ref: '#/components/parameters/AccountClassificationType'
       responses:
         '200':
           $ref: '#/components/responses/GetCustomerAccountsResponse'
@@ -803,6 +804,7 @@ paths:
         - $ref: '#/components/parameters/InstitutionLoginIdParameter'
         - $ref: '#/components/parameters/ToDateParameterForRefreshAccounts'
         - $ref: '#/components/parameters/FromDateParameterForRefreshAccounts'
+        - $ref: '#/components/parameters/AccountClassificationType'
       responses:
         '200':
           $ref: '#/components/responses/RefreshCustomerAccountsResponse'
@@ -889,6 +891,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/CustomerIdParameter'
         - $ref: '#/components/parameters/AccountIdParameter'
+        - $ref: '#/components/parameters/AccountClassificationType'
       responses:
         '200':
           $ref: '#/components/responses/GetCustomerAccountResponse'
@@ -943,6 +946,7 @@ paths:
         - $ref: '#/components/parameters/CustomerIdParameter'
         - $ref: '#/components/parameters/AccountStatusParameter'
         - $ref: '#/components/parameters/AccountTypeParameter'
+        - $ref: '#/components/parameters/AccountClassificationType'
       responses:
         '200':
           $ref: '#/components/responses/GetCustomerAccountsResponse'
@@ -988,6 +992,7 @@ paths:
       operationId: RefreshCustomerAccounts
       parameters:
         - $ref: '#/components/parameters/CustomerIdParameter'
+        - $ref: '#/components/parameters/AccountClassificationType'
       responses:
         '200':
           $ref: '#/components/responses/RefreshCustomerAccountsResponse'
@@ -1023,6 +1028,7 @@ paths:
       operationId: RefreshCustomerAccountsV2
       parameters:
         - $ref: '#/components/parameters/CustomerIdParameter'
+        - $ref: '#/components/parameters/AccountClassificationType'
       responses:
         '204':
           $ref: '#/components/responses/RefreshCustomerV2AccountsResponse'
@@ -1047,6 +1053,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/CustomerIdParameter'
         - $ref: '#/components/parameters/InstitutionIdParameter'
+        - $ref: '#/components/parameters/AccountClassificationType'
       responses:
         '200':
           $ref: '#/components/responses/GetCustomerAccountsResponse'
@@ -1672,6 +1679,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/CustomerIdParameter'
         - $ref: '#/components/parameters/InstitutionLoginIdParameter'
+        - $ref: '#/components/parameters/AccountClassificationType'
       responses:
         '200':
           $ref: '#/components/responses/MigrateInstitutionLoginAccountsResponse'
@@ -2561,7 +2569,6 @@ paths:
         - $ref: '#/components/parameters/LimitParameter'
         - $ref: '#/components/parameters/SortParameter'
         - $ref: '#/components/parameters/IncludePendingParameter'
-        - $ref: '#/components/parameters/ShowDailyBalanceParameter'
       responses:
         '200':
           $ref: '#/components/responses/GetCustomerTransactionsResponse'
@@ -4861,6 +4868,7 @@ paths:
         - $ref: '#/components/parameters/InstitutionLoginIdParameterPEB'
         - $ref: '#/components/parameters/IncludeParameter'
         - $ref: '#/components/parameters/PebAllowedBalanceCacheIntervalParameter'
+        - $ref: '#/components/parameters/AccountClassificationType'
       responses:
         '200':
           $ref: '#/components/responses/GetPaymentEnablementBundleResponse'
@@ -4895,6 +4903,7 @@ paths:
         - $ref: '#/components/parameters/AccountIdParameter'
         - $ref: '#/components/parameters/IncludeParameter'
         - $ref: '#/components/parameters/PebAllowedBalanceCacheIntervalParameter'
+        - $ref: '#/components/parameters/AccountClassificationType'
       responses:
         '200':
           $ref: '#/components/responses/GetPaymentEnablementBundleResponse'
@@ -5707,6 +5716,10 @@ components:
               $ref: '#/components/examples/PSI_Settled_Y'
             PSI_Settled_N:
               $ref: '#/components/examples/PSI_Settled_N'
+            ACH_Settled_Y:
+              $ref: '#/components/examples/ACH_Settled_Y'
+            ACH_Settled_N:
+              $ref: '#/components/examples/ACH_Settled_N'
     EncryptedPayFeedbackData:
       required: true
       content:
@@ -11208,6 +11221,37 @@ components:
             returnReason: 'R01'
             initiationAmount: 250.75
             payReqId: '123456789'
+    ACH_Settled_N:
+      summary: ACH Settled = N (returnDate and returnReason required)
+      description: ACH payload when the transaction is not settled.
+      value:
+        payFeedbacks:
+          - product: ACH
+            partnerId: 1234567890
+            customerId: 9876543210
+            paymentId: '9988776655'
+            settled: 'N'
+            initiationDate: '2025-09-10'
+            returnDate: '2025-09-15'
+            returnReason: 'R01'
+            accountId: '789456123'
+            accountNumberLast4: '4567'
+            routingNumber: '021000021'
+    ACH_Settled_Y:
+      summary: ACH Settled = Y (settledDate required)
+      description: ACH payload when the transaction is settled.
+      value:
+        payFeedbacks:
+          - product: ACH
+            partnerId: 1234567890
+            customerId: 9876543210
+            paymentId: '9988776655'
+            settled: 'Y'
+            initiationDate: '2025-09-10'
+            settledDate: '2025-09-11'
+            accountId: '789456123'
+            accountNumberLast4: '4567'
+            routingNumber: '021000021'
     EncryptedFeedbackRequestExample:
       value:
         encryptedFeedbackRequestProperties: eyJraWQiOiI3NjFiMDAzYzFlYWRlM(...)==.Y+oPYKZEMTKyYcSIVEgtQw==
@@ -34576,6 +34620,9 @@ components:
             descriptors:
               - type: routingNumber
                 value: '091000019'
+            lineOfBusiness: PERSONAL
+            lineOfBusinessSource: MASTERCARD
+            lineOfBusinessConfidenceScore: 0.9
           - type: rtp
             accountNumber: '1000001112'
             tanEnabled: false
@@ -34584,6 +34631,9 @@ components:
                 value: '091000019'
             transferInEnabled: true
             transferOutEnabled: true
+            lineOfBusiness: PERSONAL
+            lineOfBusinessSource: MASTERCARD
+            lineOfBusinessConfidenceScore: 0.9
           - type: fedNow
             accountNumber: '1000001111'
             tanEnabled: false
@@ -34592,6 +34642,9 @@ components:
                 value: '091009919'
             transferInEnabled: true
             transferOutEnabled: true
+            lineOfBusiness: PERSONAL
+            lineOfBusinessSource: MASTERCARD
+            lineOfBusinessConfidenceScore: 0.9
     ACHDetailsWithoutRTPDetailsExample:
       value:
         paymentInstruction:
@@ -35176,6 +35229,9 @@ components:
             institutionId: '4222'
             institutionName: FinBank
             institutionLoginId: 1007302745
+            lineOfBusiness: PERSONAL
+            lineOfBusinessSource: MASTERCARD
+            lineOfBusinessConfidenceScore: 0.9
             accountDetails:
               id: '5011648377'
               accountNumberDisplay: '8888'
@@ -35663,6 +35719,28 @@ components:
         message: >-
           Customer does not have the specified account (<message>)
   parameters:
+    AccountClassificationType:
+      description: >-
+        Filter accounts by the classifications specified in
+        `account_classification`.
+
+        * If the parameter is omitted, all accounts are included.
+
+        * If comma-separated values are provided, for example
+          `account_classification=personal,business,unknown`, only accounts
+          matching those classifications are included.
+
+        * If the parameter has no value, for example
+          `account_classification=`, all accounts are included.
+      name: account_classification
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/AccountClassificationType'
+      example:
+        - personal
+        - business
+        - unknown
     IdTypeParameter:
       name: idType
       in: query
@@ -35829,16 +35907,6 @@ components:
       required: false
       schema:
         $ref: '#/components/schemas/IncludePending'
-      example: false
-    ShowDailyBalanceParameter:
-      description:
-        Request daily beginning and ending account balances for each day
-        transactions are recorded (query parameter)
-      name: showDailyBalance
-      in: query
-      required: false
-      schema:
-        $ref: '#/components/schemas/ShowDailyBalance'
       example: false
     AppIdPathParameter:
       name: application_id
@@ -36106,18 +36174,6 @@ components:
       schema:
         $ref: '#/components/schemas/RoutingNumberInteger'
       description: Institution routing number
-    RequiredPurposeParameter:
-      name: purpose
-      in: query
-      required: true
-      description: >-
-        2-digit code from [Permissible Purpose
-        Codes](https://developer.mastercard.com/open-finance-us/documentation/products/lend/report-handling/permissible-purpose-codes/),
-        specifying the reason for retrieving this report. Required for
-        retrieving some reports.
-      schema:
-        type: string
-      example: '3F'
     PayRequestIdParameter:
       name: payRequestId
       in: path
@@ -36140,7 +36196,7 @@ components:
     PurposeParameter:
       name: purpose
       in: query
-      required: false
+      required: true
       description: >-
         2-digit code from [Permissible Purpose
         Codes](https://developer.mastercard.com/open-finance-us/documentation/products/lend/permissible-purpose-codes/),
@@ -36148,7 +36204,7 @@ components:
         retrieving CRA reports.
       schema:
         $ref: '#/components/schemas/PurposeCode'
-      example: '3F'
+      example: '1P'
     ReportIdParameter:
       name: reportId
       in: path
@@ -37707,6 +37763,12 @@ components:
           $ref: '#/components/schemas/Address'
         asOfDate:
           $ref: '#/components/schemas/UnixDate'
+        lineOfBusiness:
+          $ref: '#/components/schemas/CustomerLineOfBusiness'
+        lineOfBusinessSource:
+          $ref: '#/components/schemas/CustomerLineOfBusinessSource'
+        lineOfBusinessConfidenceScore:
+          $ref: '#/components/schemas/CustomerLineOfBusinessConfidenceScore'
       description: Owner of a customer account
     AddressScore:
       properties:
@@ -41975,6 +42037,12 @@ components:
           $ref: '#/components/schemas/CustomerLastUpdatedDate'
         marketSegment:
           $ref: '#/components/schemas/CustomerAccountMarketSegment'
+        lineOfBusiness:
+          $ref: '#/components/schemas/CustomerLineOfBusiness'
+        lineOfBusinessSource:
+          $ref: '#/components/schemas/CustomerLineOfBusinessSource'
+        lineOfBusinessConfidenceScore:
+          $ref: '#/components/schemas/CustomerLineOfBusinessConfidenceScore'
         currency:
           $ref: '#/components/schemas/Currency'
         lastTransactionDate:
@@ -42051,6 +42119,31 @@ components:
       description:
         'The market segment of the account. Possible values: personal, business'
       example: personal
+    CustomerLineOfBusiness:
+      type: string
+      description: >-
+        Specifies if the account is personal, business, or unknown.  Note: this
+        field is intended to indicate what the account is registered as with the
+        financial institution, not indicating how the account is used.
+      example: PERSONAL
+    CustomerLineOfBusinessSource:
+      type: string
+      description: >-
+        Indicates whether the lineOfBusiness value was provided directly by the
+        financial institution or inferred by Mastercard using analytical models.
+      example: MASTERCARD
+    CustomerLineOfBusinessConfidenceScore:
+      type: number
+      minimum: 0
+      maximum: 1
+      description: >-
+        Indicates the confidence level of the lineOfBusiness value.  A score of
+        1 is expected when the value is provided by the financial institution;  
+        0.90–0.99 indicates high confidence;  
+        0.60–0.89 indicates medium confidence;  
+        0.00–0.59 indicates low confidence, where additional verification is
+        recommended.
+      example: 0.9
     CustomerAccountDetail:
       description: >-
         Additional customer account details. Not all data points will return for
@@ -42869,17 +42962,15 @@ components:
         A customer ID. See Add Customer API for how to create a customer ID.
       example: '1005061234'
     AuthorizationStartDate:
-      type: integer
-      format: int64
-      description: Authorization start date and time in epoch format.
-      example: 1541030399
+      type: string
+      description: Authorization start date and time in ISO 8601 format.
+      example: 2024-01-01T16:11:23.20Z
     AuthorizationEndDate:
-      type: integer
-      format: int64
+      type: string
       description:
-        Authorization end date and time in epoch format (not used if
+        Authorization end date and time in ISO 8601 format (not used if
         AuthorizationExpires is false).
-      example: 1641030399
+      example: 2024-01-01T16:11:23.20Z
     AuthorizationExpires:
       type: boolean
       description:
@@ -43380,7 +43471,21 @@ components:
       required:
         - payFeedbacks
     PayFeedbackItem:
-      description: A single payment feedback item.
+      description: |
+        A single payment feedback item. Field applicability is enforced by
+        server-side validation.
+
+        Settlement rules:
+        - If settled=Y, settledDate is required; returnDate and returnReason
+          must be absent or ignored.
+        - If settled=N, returnDate and returnReason are required; settledDate
+          must be absent or ignored.
+
+        Product rules:
+        - PSI requires payReqId and initiationAmount; accountId,
+          accountNumberLast4, and routingNumber must not be present.
+        - ACH requires accountId; payReqId must not be present;
+          initiationAmount is optional.
       type: object
       properties:
         product:
@@ -43388,6 +43493,7 @@ components:
           type: string
           enum:
             - PSI
+            - ACH
           example: PSI
         partnerId:
           description: Partner ID provided by Mastercard.
@@ -43443,14 +43549,42 @@ components:
           type: string
           example: R10
         initiationAmount:
-          description: Transaction initiation amount.
+          description: >-
+            Transaction initiation amount. Required if product=PSI; optional if
+            product=ACH.
           type: number
           format: double
           example: 250.75
         payReqId:
-          description: Pay Request ID.
+          description: >-
+            Pay Request ID. Required if product=PSI; must not be present if
+            product=ACH.
           type: string
           example: '123456789'
+        accountId:
+          description: >-
+            Account identifier. Required if product=ACH; must not be present if
+            product=PSI.
+          type: string
+          example: '789456123'
+        accountNumberLast4:
+          description: >-
+            Last four digits of bank account number. Optional if product=ACH;
+            must not be present if product=PSI.
+          type: string
+          minLength: 4
+          maxLength: 4
+          pattern: '^[0-9]{4}$'
+          example: '4567'
+        routingNumber:
+          description: >-
+            Bank routing number. Optional if product=ACH; must not be present if
+            product=PSI.
+          type: string
+          minLength: 1
+          maxLength: 20
+          pattern: '^[0-9]{1,20}$'
+          example: '021000021'
       additionalProperties: false
       required:
         - product
@@ -44031,6 +44165,8 @@ components:
         - accountId
         - requestDate
         - transaction
+        - nsfReturnRisk
+        - unauthorizedReturnRisk
     PaymentSuccessIndicators:
       description:
         A Payment Success Indicators score response, indicating how likely a
@@ -44069,6 +44205,8 @@ components:
         - accountId
         - requestDate
         - transaction
+        - nsfReturnRisk
+        - unauthorizedReturnRisk
     FcraNsfReturnRisk:
       description:
         The result or error occurred during the execution of the nsf return risk
@@ -49474,34 +49612,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Transaction'
-        dailyBalances:
-          description:
-            Array of daily beginning and ending account balances for each day
-            that transactions are recorded
-          type: array
-          items:
-            $ref: '#/components/schemas/DailyBalance'
-    DailyBalance:
-      required:
-        - date
-        - beginning
-        - ending
-      type: object
-      properties:
-        date:
-          $ref: '#/components/schemas/UnixDate'
-        beginning:
-          $ref: '#/components/schemas/Beginning'
-        ending:
-          $ref: '#/components/schemas/Ending'
-    Beginning:
-      type: number
-      description: Beginning daily account balance
-      example: 1000.00
-    Ending:
-      type: number
-      description: Ending daily account balance.
-      example: 983.96
     TransactionsFromDate:
       type: string
       description:
@@ -53565,10 +53675,6 @@ components:
           minLength: 0
           maxLength: 256
           example: 'FAST FOOD RESTAURANTS'
-    ShowDailyBalance:
-      type: boolean
-      example: true
-      default: false
     Fields:
       type: string
       description: Mention API fields that needs to be fetched
@@ -53648,6 +53754,12 @@ components:
           $ref: '#/components/schemas/InstitutionName'
         institutionLoginId:
           $ref: '#/components/schemas/NumericInstitutionLoginId'
+        lineOfBusiness:
+          $ref: '#/components/schemas/CustomerLineOfBusiness'
+        lineOfBusinessSource:
+          $ref: '#/components/schemas/CustomerLineOfBusinessSource'
+        lineOfBusinessConfidenceScore:
+          $ref: '#/components/schemas/CustomerLineOfBusinessConfidenceScore'
         accountDetails:
           $ref: '#/components/schemas/AccountSimpleDetails'
         balanceDetails:

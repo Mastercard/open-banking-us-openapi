@@ -77,7 +77,7 @@ class TransactionsApiTest extends BaseTest {
     @Test
     void getCustomerAccountTransactionsTest() {
         try {
-            var transactions = api.getCustomerAccountTransactions(CUSTOMER_ID, existingAccountId, fromDate, toDate, null, null,null, true, false);
+            var transactions = api.getCustomerAccountTransactions(CUSTOMER_ID, existingAccountId, fromDate, toDate, null, null,null, true);
             assertTrue(transactions.getTransactions().size() > 0);
         } catch (ApiException e) {
             Assertions.fail(e);
