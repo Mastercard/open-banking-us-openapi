@@ -10,7 +10,7 @@ info:
     name: API Support
     email: apisupport@mastercard.com
     url: 'https://developer.mastercard.com/open-finance-us/documentation/support/'
-  version: 1.47.0
+  version: 1.47.1
 servers:
   - url: 'https://api.finicity.com'
     description: Production
@@ -3457,47 +3457,6 @@ paths:
           $ref: '#/components/responses/UnauthorizedErrorResponse'
         '404':
           $ref: '#/components/responses/ResourceNotFoundErrorResponse'
-  '/aggregation/v1/customers/{customerId}/accounts/{accountId}/availableBalance':
-    get:
-      tags:
-        - Payments
-      summary: Get Available Balance - Cached
-      deprecated: true
-      description: >-
-        _This endpoint will no longer be available after June 2025. You must
-        transition to using the regular Get Available Balance endpoint, which
-        can return either live or cached data depending on your requirements._
-
-
-        Retrieve the latest cached available and cleared account balances for a
-        customer. Since we update and store balances throughout the day, this is
-        the most accurate balance information available when a connection to a
-        financial institution is unavailable or when a faster response is
-        needed. Only deposit account types are supported: Checking, Savings,
-        Money Market, and CD.
-
-
-        Note: this is a premium service, billable per every successful API call.
-        Enrollment is required.
-
-
-        _Supported account types_: "checking", "savings", "moneyMarket", "cd"
-
-
-        _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
-      operationId: GetAvailableBalance
-      parameters:
-        - $ref: '#/components/parameters/CustomerIdParameter'
-        - $ref: '#/components/parameters/AccountIdParameter'
-      responses:
-        '200':
-          $ref: '#/components/responses/GetAvailableBalanceResponse'
-        '400':
-          $ref: '#/components/responses/GetAvailableBalanceBadRequestErrorResponse'
-        '401':
-          $ref: '#/components/responses/UnauthorizedErrorResponse'
-        '404':
-          $ref: '#/components/responses/ResourceNotFoundErrorResponse'
   '/decisioning/v2/customers/{customerId}/cashFlowBusiness':
     post:
       tags:
@@ -6938,12 +6897,6 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ACHDetails'
-    GetAvailableBalanceResponse:
-      description: The balance was successfully retrieved
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/AvailableBalance'
     GetAvailableBalanceLiveResponse:
       description: The live balance was successfully retrieved
       content:
@@ -7423,21 +7376,6 @@ components:
             AccountTypeNotSupportedExample:
               $ref: '#/components/examples/AccountTypeNotSupportedExample'
     GetAvailableBalanceLiveBadRequestErrorResponse:
-      description: The request was rejected
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ErrorMessage'
-          examples:
-            MissingFieldExample:
-              $ref: '#/components/examples/MissingFieldExample'
-            InvalidFieldExample:
-              $ref: '#/components/examples/InvalidFieldExample'
-            GenericBadRequestExample:
-              $ref: '#/components/examples/GenericBadRequestExample'
-            AccountTypeNotSupportedExample:
-              $ref: '#/components/examples/AccountTypeNotSupportedExample'
-    GetAvailableBalanceBadRequestErrorResponse:
       description: The request was rejected
       content:
         application/json:
@@ -11338,7 +11276,8 @@ components:
               - potentialSettlementDate: '2024-04-26'
                 score: 8
                 indicator: 'High Risk'
-          unauthorizedReturnRisk:
+        unauthorizedReturnRisk:
+          result:
             score: 89
             indicator: 'Low Risk'
     PaymentSuccessIndicatorsSuccessResponseExample:
@@ -11391,9 +11330,19 @@ components:
                   spendHistory: 44
                   depositHistory: 10
                   transactionAmount: 65
-          unauthorizedReturnRisk:
-            score: 89
-            indicator: 'Low Risk'
+        unauthorizedReturnRisk:
+          result:
+            score: 40
+            indicator: 'Medium Risk'
+            reasons:
+              recentTransactions: 34
+              balanceAvailability: 0
+              unauthorizedHistory: 100
+              recentPaymentReturns: 0
+              newPayeeActivity: 0
+              spendActivity: 32
+              lendingActivity: 0
+              identityActivity: 90
     PrequalificationCRAReportExample:
       summary: Prequalification CRA Report
       value:
@@ -26938,10 +26887,27 @@ components:
               id: 7b54c715-db4e-4eed-ad00-d5e09dec7245
               payee: capital one
               payor: Account Owner (Name Unavailable)
+              status: inactive
               recency: 247
+              earliestObservedDate: '2022-09-18T00:00:00'
+              latestObservedDate: '2022-10-25T00:00:00'
+              count: 2
+              sum: 100
+              min: 40
+              max: 60
+              mean: 50
+              median: 50
+              standardDeviation: 10
+              minimumCadence: 37
+              maximumCadence: 37
+              medianCadence: 37
+              modeCadence: 37
+              standardDeviationCadence: 0
               transactionIds:
                 - '101402235091'
                 - '101402235156'
+              attributes:
+                - CASH_INFLOW
         gseEnabled: true
     CashflowBusinessNonCraAnalyticsReportResponseExample:
       value:
@@ -27667,10 +27633,27 @@ components:
               id: 2c136d57-2810-45c3-a40e-64adc9e274fb
               payee: Roberta Prohaska
               payor: buy other
+              status: inactive
               recency: 437
+              earliestObservedDate: '2022-09-18T00:00:00'
+              latestObservedDate: '2022-10-03T00:00:00'
+              count: 2
+              sum: 100
+              min: 40
+              max: 60
+              mean: 50
+              median: 50
+              standardDeviation: 10
+              minimumCadence: 15
+              maximumCadence: 15
+              medianCadence: 15
+              modeCadence: 15
+              standardDeviationCadence: 0
               transactionIds:
                 - '101402244845'
                 - '101402250223'
+              attributes:
+                - CASH_OUTFLOW
           transactionalAttributes:
             - aggregatedByTimePeriods:
                 - periods:
@@ -29439,10 +29422,27 @@ components:
               id: 3978fe35-2037-45d1-9764-f2303699d5f1
               payee: Roberta Prohaska
               payor: buy
+              status: inactive
               recency: 434
+              earliestObservedDate: '2022-09-18T00:00:00'
+              latestObservedDate: '2022-09-18T00:00:00'
+              count: 2
+              sum: 100
+              min: 40
+              max: 60
+              mean: 50
+              median: 50
+              standardDeviation: 10
+              minimumCadence: 0
+              maximumCadence: 0
+              medianCadence: 0
+              modeCadence: 0
+              standardDeviationCadence: 0
               transactionIds:
                 - '101402235188'
                 - '101402244844'
+              attributes:
+                - CASH_OUTFLOW
           transactionalAttributes:
             - aggregatedByTimePeriods:
                 - periods:
@@ -30869,7 +30869,24 @@ components:
               id: e9a96847-8c6e-4771-8d90-3f3d532d046a
               payee: bradley
               payor: Roberta Prohaska
+              status: inactive
               recency: 317
+              earliestObservedDate: '2022-01-10T00:00:00'
+              latestObservedDate: '2022-09-18T00:00:00'
+              count: 22
+              sum: -660
+              min: -60
+              max: -10
+              mean: -30
+              median: -30
+              standardDeviation: 12.5
+              minimumCadence: 1
+              maximumCadence: 40
+              medianCadence: 10
+              modeCadence: 7
+              standardDeviationCadence: 9.5
+              attributes:
+                - CASH_OUTFLOW
               transactionIds:
                 - '101402235380'
                 - '101402245042'
@@ -36170,9 +36187,9 @@ components:
       name: routing_number
       in: path
       required: true
-      example: 847392234
+      example: '021000021'
       schema:
-        $ref: '#/components/schemas/RoutingNumberInteger'
+        $ref: '#/components/schemas/RoutingNumber'
       description: Institution routing number
     PayRequestIdParameter:
       name: payRequestId
@@ -38496,6 +38513,8 @@ components:
                 individual accounts used in this report
             customerAnalytics:
               $ref: '#/components/schemas/CustomerAnalytics'
+            gseEnabled:
+              $ref: '#/components/schemas/GseEnabled'
     PaymentRiskInsightsReport:
       description: A Payment Risk Insights Report
       type: object
@@ -38526,6 +38545,8 @@ components:
                 individual accounts used in this report
             customerAnalytics:
               $ref: '#/components/schemas/CustomerAnalytics'
+            gseEnabled:
+              $ref: '#/components/schemas/GseEnabled'
     AFPaymentHistoryAnalyticsReport:
       description: A Cash Flow Analytics Report
       type: object
@@ -39260,7 +39281,15 @@ components:
           description: The available balance of the account
           example: 173.47
         availableBalanceDate:
-          $ref: '#/components/schemas/UnixDate'
+          type: integer
+          description: >-
+            Time (Unix epoch seconds) when the available balance was retrieved
+            from the financial institution. For cached responses, this reflects
+            the original retrieval time, not the time of the API response. See:
+            [Handling Epoch Dates and
+            Times](https://developer.mastercard.com/open-finance-us/documentation/errors/best-practices/).
+            format: int64
+          example: 1607450357
         clearedBalance:
           type: number
           description: >-
@@ -39268,7 +39297,15 @@ components:
             current balance, ledger balance
           example: 222.25
         clearedBalanceDate:
-          $ref: '#/components/schemas/UnixDate'
+          type: integer
+          description: >-
+            Time (Unix epoch seconds) when the available balance was retrieved
+            from the financial institution. For cached responses, this reflects
+            the original retrieval time, not the time of the API response. See:
+            [Handling Epoch Dates and
+            Times](https://developer.mastercard.com/open-finance-us/documentation/errors/best-practices/).
+            format: int64
+          example: 1607450357
         aggregationStatusCode:
           $ref: '#/components/schemas/AggregationStatusCode'
         currency:
@@ -43992,7 +44029,7 @@ components:
       type: boolean
       description: >-
         Mastercard Open Finance internal use only to flag reports that should
-        not be retrieved by the GSE's (Government-Sponsored Enterprise).
+        not be retrieved by the GSEs (Government-Sponsored Enterprises).
 
 
         This is a mandatory field for VOE-payroll and VOIE-payroll report types.
@@ -44393,6 +44430,85 @@ components:
                 "Low Risk", "Medium Risk", or "High Risk"'
               example: 'Low Risk'
               type: string
+            reasons:
+              description: >-
+                Per-factor scores contributing to unauthorized-return risk. Each
+                numeric factor score ranges from 0 to 100, where 0 indicates the
+                lowest contribution to risk and 100 indicates the highest
+                contribution. These factor scores are distinct from the overall
+                score.
+              type: object
+              properties:
+                recentTransactions:
+                  description:
+                    Score based on the customer's recent transaction activity.
+                  type: integer
+                  minimum: 0
+                  maximum: 100
+                  example: 34
+                balanceAvailability:
+                  description:
+                    Score based on the availability of funds in the account.
+                  type: integer
+                  minimum: 0
+                  maximum: 100
+                  example: 0
+                unauthorizedHistory:
+                  description:
+                    Score based on the customer's history of unauthorized
+                    returns.
+                  type: integer
+                  minimum: 0
+                  maximum: 100
+                  example: 100
+                recentPaymentReturns:
+                  description: Score based on recently returned payments.
+                  type: integer
+                  minimum: 0
+                  maximum: 100
+                  example: 0
+                newPayeeActivity:
+                  description: Score based on activity involving new payees.
+                  type: integer
+                  minimum: 0
+                  maximum: 100
+                  example: 0
+                spendActivity:
+                  description: Score based on the customer's spending activity.
+                  type: integer
+                  minimum: 0
+                  maximum: 100
+                  example: 32
+                lendingActivity:
+                  description: Score based on the customer's lending activity.
+                  type: integer
+                  minimum: 0
+                  maximum: 100
+                  example: 0
+                identityActivity:
+                  description: >-
+                    Identity activity score from 0 to 100. May be null or
+                    contain a status message when a score is unavailable.
+                  oneOf:
+                    - type: integer
+                      minimum: 0
+                      maximum: 100
+                      nullable: true
+                    - type: string
+                      description:
+                        Status message returned when an identity activity score
+                        is unavailable.
+                      example: 'Identity inputs missing'
+                  example: 90
+              required:
+                - recentTransactions
+                - balanceAvailability
+                - unauthorizedHistory
+                - recentPaymentReturns
+                - newPayeeActivity
+                - spendActivity
+                - lendingActivity
+                - identityActivity
           required:
             - score
             - indicator
@@ -48347,6 +48463,8 @@ components:
           type: string
           description: The URL of the Financial Institution
           example: 'http://www.finbank.com'
+        oauthEnabled:
+          $ref: '#/components/schemas/InstitutionOauthEnabled'
         accounts:
           type: array
           items:
@@ -48702,12 +48820,6 @@ components:
       type: string
       example: '123456789'
       description: Routing number of receiving bank
-    RoutingNumberInteger:
-      description: Routing number
-      type: integer
-      example: 9713824
-      maximum: 2147483647
-      minimum: 1
     Rssd:
       type: integer
       description: >-
@@ -48892,6 +49004,12 @@ components:
           items:
             $ref: '#/components/schemas/StateTimeInterval'
           type: array
+        projectedValues:
+          description:
+            Use this to identify any projected values of the attribute
+          type: array
+          items:
+            $ref: '#/components/schemas/Projections'
       required:
         - attributeName
         - reportedByTimePeriods
@@ -48945,6 +49063,14 @@ components:
           description: Sum of amounts during the period
           example: 90.43
           type: number
+        comparedToCohorts:
+          description:
+            Comparisons of the customer's value of this attribute during the
+            period versus other customers in various cohorts, such as postal
+            code
+          type: array
+          items:
+            $ref: '#/components/schemas/CohortComparison'
       required:
         - startDate
         - endDate
@@ -48967,6 +49093,13 @@ components:
           type: array
         timeIntervalType:
           $ref: '#/components/schemas/TimeIntervalTypeEnum'
+        cohortBenchmarkPeriods:
+          description:
+            Average values for various customer cohorts during the time periods
+            partitioned by timeIntervalType
+          type: array
+          items:
+            $ref: '#/components/schemas/CohortBenchmarkPeriod'
       required:
         - timeIntervalType
         - periods
@@ -48997,6 +49130,95 @@ components:
             Number of days since the last transaction occurred in the stream
           example: 2
           type: integer
+        status:
+          description:
+            Status of stream if active or inactive based on recency and cadence
+          example: active
+          type: string
+        count:
+          description: Number of transactions observed in this stream
+          example: 10
+          type: integer
+        sum:
+          description: Sum of all transactions observed in this stream
+          example: 5184.32
+          type: number
+        min:
+          description: Minimum value of all transactions observed in this stream
+          example: 280.6
+          type: number
+        max:
+          description: Maximum value of all transactions observed in this stream
+          example: 802.78
+          type: number
+        mean:
+          description: Average value of all transactions observed in this stream
+          example: 518.43
+          type: number
+        median:
+          description: Median value of all transactions observed in this stream
+          example: 388.75
+          type: number
+        standardDeviation:
+          description:
+            Standard deviation of all transactions observed in this stream
+          example: 244.2
+          type: number
+        earliestObservedDate:
+          description:
+            The datetime of the first observed transaction in the stream
+          example: '2025-03-26T02:00:00-04:00'
+          format: date-time
+          type: string
+        latestObservedDate:
+          description:
+            The datetime of the last observed transaction in the stream
+          example: '2026-12-01T00:00:00-05:00'
+          format: date-time
+          type: string
+        minimumCadence:
+          description: >-
+            Minimum number of elapsed days between transactions observed in this
+            stream
+          example: 0
+          type: integer
+          nullable: true
+        maximumCadence:
+          description: >-
+            Maximum number of elapsed days between transactions observed in this
+            stream
+          example: 269
+          type: integer
+          nullable: true
+        medianCadence:
+          description: >-
+            Median number of elapsed days between transactions observed in this
+            stream
+          example: 0
+          type: integer
+          nullable: true
+        modeCadence:
+          description: >-
+            Mode number of elapsed days between transactions observed in this
+            stream
+          example: 0
+          type: integer
+          nullable: true
+        standardDeviationCadence:
+          description: >-
+            Standard deviation of the number of elapsed days between
+            transactions observed in this stream
+          example: 94.6
+          type: number
+          nullable: true
+        attributes:
+          description: List of attributes that were used to identify the stream
+          example:
+            - CASH_INFLOW
+          items:
+            type: string
+          type: array
+          nullable: true
         transactionIds:
           description: List of Transaction IDs that comprise the stream
           example:
@@ -49012,6 +49234,121 @@ components:
         - cadence
         - recency
         - transactionIds
+      type: object
+    Projections:
+      description:
+        Can be use this to identify any projected values of the attribute.
+      properties:
+        timeUnit:
+          description: Unit of the data i.e. Months
+          example: MONTHS
+          type: string
+        timeValue:
+          description: Value specified for time i.e. 6 or 12 etc
+          example: 12
+          type: integer
+        projectionValue:
+          description: Projection value of an attribute specified
+          example: 4500.76
+          type: number
+      required:
+        - timeUnit
+        - timeValue
+        - projectionValue
+      type: object
+    StreamConfidence:
+      description: |-
+        Assigns a confidence score to the stream, representing the confidence with
+        which we believe the stream actually belongs to the attribute it has been
+        assigned to.
+      properties:
+        streamId:
+          description: Stream ID that was assigned to this attribute
+          example: '1'
+          type: string
+        confidence:
+          description: Confidence score of the stream being assigned
+          example: 50.0
+          type: number
+      required:
+        - streamId
+        - confidence
+      type: object
+    CohortBenchmarkPeriod:
+      description: |-
+        Describes a time period with a start and end date and a list of values that
+        other customers in the same cohorts had during the same period.
+      properties:
+        startDate:
+          description: Start date for the period being reported
+          example: '2022-12-01'
+          type: string
+          format: date
+        endDate:
+          description: End date for the period being reported
+          example: '2023-01-01'
+          type: string
+          format: date
+        cohortValues:
+          description:
+            A list of different cohorts that the customer belongs to and the
+            average values observed across said cohorts
+          type: array
+          items:
+            $ref: '#/components/schemas/CohortValue'
+      required:
+        - startDate
+        - endDate
+        - cohortValues
+      type: object
+    CohortComparison:
+      description: |-
+        A comparison of the customer's value for the attribute in the period to
+        other customers in a cohort. For example, compares the current customer to
+        other customers in the same postal code.
+      properties:
+        cohortType:
+          description:
+            The type of cohort which the customer belongs to and is being
+            compared against
+          example: POSTAL_CODE
+          type: string
+        totalDifferenceToCohort:
+          description:
+            The mathematical difference between the customer's attribute value
+            minus the cohort's average value
+          example: -1329.22
+          type: number
+        percentageDifferenceToCohort:
+          description:
+            A measure of the percentage difference between the customer's value
+            for the attribute during the period versus the average for the
+            cohort, equal to the customer's value minus the cohort's value,
+            divided by the absolute value of the cohort's value, multiplied by
+            100.
+          example: -66.461
+          type: number
+      required:
+        - cohortType
+      type: object
+    CohortValue:
+      description:
+        The value associated with a specific cohort for a given period.
+      properties:
+        cohortType:
+          description:
+            The type of cohort that customer belongs to and can be compared
+            against
+          example: POSTAL_CODE
+          type: string
+        value:
+          description:
+            The average value across the customer's cohort during the period
+            being reported
+          example: -2000
+          type: number
+      required:
+        - cohortType
       type: object
     StringUnixDate:
       type: string
@@ -49952,6 +50289,17 @@ components:
           items:
             type: string
           type: array
+        projectedValues:
+          description:
+            Use this to identify any projected values of the attribute
+          type: array
+          items:
+            $ref: '#/components/schemas/Projections'
+        streamConfidences:
+          items:
+            $ref: '#/components/schemas/StreamConfidence'
+          type: array
+          nullable: true
       required:
         - attributeName
         - aggregatedByTimePeriods
@@ -50000,6 +50348,14 @@ components:
           description: Sum of amounts during the period
           example: 90.43
           type: number
+        comparedToCohorts:
+          description:
+            Comparisons of the customer's value of this attribute during the
+            period versus other customers in various cohorts, such as postal
+            code
+          type: array
+          items:
+            $ref: '#/components/schemas/CohortComparison'
       required:
         - startDate
         - endDate
@@ -50020,6 +50376,13 @@ components:
           type: array
         timeIntervalType:
           $ref: '#/components/schemas/TimeIntervalTypeEnum'
+        cohortBenchmarkPeriods:
+          description:
+            Average values for various customer cohorts during the time periods
+            partitioned by timeIntervalType
+          type: array
+          items:
+            $ref: '#/components/schemas/CohortBenchmarkPeriod'
       required:
         - timeIntervalType
         - periods
