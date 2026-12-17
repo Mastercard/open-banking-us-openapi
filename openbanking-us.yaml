@@ -3856,7 +3856,6 @@ paths:
       - $ref: '#/components/parameters/AccountIdParameter'
       - $ref: '#/components/parameters/InsightsParameter'
     post:
-      x-internal: true
       tags:
         - Identity
       summary: Account Owner Match
